@@ -144,7 +144,7 @@ function initGoogleSignIn(attempt = 0) {
     });
     container.innerHTML = "";
     window.google.accounts.id.renderButton(container, {
-      theme: "outline", size: "large", text: "signin_with", shape: "pill", width: 280
+      theme: "outline", size: "medium", text: "signin_with", shape: "pill", width: 280
     });
     return;
   }
