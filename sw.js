@@ -1,5 +1,5 @@
 // sw.js - Service Worker cache file tinh PWA (Network-first, khong cache API)
-const CACHE_NAME = "giapha-static-v1";
+const CACHE_NAME = "giapha-static-v2";
 const STATIC_ASSETS = [
   "./",
   "./index.html",

@@ -834,3 +834,199 @@ function renderProfileTab() {
     `<div class="info-row"><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`
   ).join("");
 }
+
+// app.js (Bo sung Admin) - Quan ly PhanQuyen truc tiep tren Tab 3 (chi ADMIN)
+
+state.adminPerms = [];
+state.adminPermsLoaded = false;
+
+// Mo rong renderProfileTab de tu dong dong bo khoi Phan quyen cho ADMIN
+const _baseRenderProfileTab = renderProfileTab;
+renderProfileTab = function () {
+  _baseRenderProfileTab();
+  syncAdminPermUi();
+};
+
+document.addEventListener("DOMContentLoaded", () => {
+  const btnAdd = $("btnAddPerm");
+  const form = $("permForm");
+  const btnDel = $("btnDeletePerm");
+  const emailInput = $("permEmail");
+
+  if (btnAdd) btnAdd.addEventListener("click", () => openPermModal(null));
+
+  if (emailInput) {
+    emailInput.addEventListener("input", () => {
+      if (!emailInput.value.trim()) $("permRole").value = "XEM";
+    });
+  }
+
+  if (form) {
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      await submitPermForm();
+    });
+  }
+
+  if (btnDel) {
+    btnDel.addEventListener("click", async () => {
+      const rowNum = Number($("permRowNum").value || 0);
+      if (rowNum < 2) return;
+      if (!confirm("Xác nhận xóa dòng phân quyền này khỏi hệ thống?")) return;
+      await deletePermRow(rowNum);
+    });
+  }
+});
+
+function syncAdminPermUi() {
+  const sec = $("adminPermSection");
+  if (!sec) return;
+
+  if (!state.session || state.session.vai_tro !== "ADMIN") {
+    sec.classList.add("hidden");
+    state.adminPerms = [];
+    state.adminPermsLoaded = false;
+    return;
+  }
+
+  sec.classList.remove("hidden");
+  if (state.activeTab === "tabProfile" && !state.adminPermsLoaded) {
+    loadAdminPermissions();
+  }
+}
+
+async function loadAdminPermissions() {
+  const listEl = $("adminPermList");
+  if (!state.auth || !listEl) return;
+  listEl.innerHTML = '<small style="color:var(--text-muted)">Đang tải danh sách phân quyền...</small>';
+
+  try {
+    const data = await callGasApi(buildAuthBody("listPermissions", state.auth, ""));
+    state.adminPerms = data.items || [];
+    state.adminPermsLoaded = true;
+    renderAdminPermList();
+  } catch (err) {
+    listEl.innerHTML = `<div class="alert-error">${esc(err.message || "Không tải được phân quyền")}</div>`;
+  }
+}
+
+function renderAdminPermList() {
+  const listEl = $("adminPermList");
+  if (!listEl) return;
+
+  if (!state.adminPerms || state.adminPerms.length === 0) {
+    listEl.innerHTML = '<small style="color:var(--text-muted)">Chưa có tài khoản phân quyền nào.</small>';
+    return;
+  }
+
+  listEl.innerHTML = "";
+  state.adminPerms.forEach((item) => {
+    const mem = state.byId[item.member_id];
+    const memLabel = mem ? `${mem.ho_ten} (${item.member_id})` : item.member_id;
+    const contactLabel = item.email
+      ? item.email
+      : `SĐT: ${item.so_dt_du_phong} • PIN: ${item.ma_pin_du_phong}`;
+    const isLocked = item.trang_thai_tk === "KHOA";
+
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "perm-item" + (isLocked ? " is-locked" : "");
+    btn.innerHTML = `
+      <div class="perm-item-top">
+        <strong>${esc(memLabel)}</strong>
+        <div class="perm-badges">
+          <span class="perm-badge ${item.vai_tro === "ADMIN" ? "admin" : ""}">${esc(item.vai_tro)}</span>
+          ${isLocked ? '<span class="perm-badge locked">KHÓA</span>' : ""}
+        </div>
+      </div>
+      <small style="color:var(--text-muted)">${esc(contactLabel)}</small>
+      ${item.ghi_chu ? `<small style="color:var(--text-muted)">Ghi chú: ${esc(item.ghi_chu)}</small>` : ""}
+    `;
+    btn.addEventListener("click", () => openPermModal(item));
+    listEl.appendChild(btn);
+  });
+}
+
+function openPermModal(item) {
+  const sel = $("permMemberSelect");
+  sel.innerHTML = '<option value="">-- Chọn thành viên --</option>';
+
+  const sorted = state.directory.slice().sort((a, b) => (a.doi - b.doi) || a.ho_ten.localeCompare(b.ho_ten));
+  sorted.forEach((m) => {
+    const opt = document.createElement("option");
+    opt.value = m.id;
+    opt.textContent = `Đời ${m.doi || "?"} - ${m.ho_ten} (${m.id})${m.loai_thanh_vien === "DAU_RE" ? " [Dâu/Rể]" : ""}`;
+    sel.appendChild(opt);
+  });
+
+  if (item) {
+    $("permSheetTitle").textContent = "Sửa phân quyền";
+    $("permRowNum").value = item._rowNum || 0;
+    sel.value = item.member_id || "";
+    $("permEmail").value = item.email || "";
+    $("permPhone").value = item.so_dt_du_phong || "";
+    $("permPin").value = item.ma_pin_du_phong || "";
+    $("permRole").value = item.vai_tro === "ADMIN" ? "ADMIN" : "XEM";
+    $("permStatus").value = item.trang_thai_tk === "KHOA" ? "KHOA" : "HOAT_DONG";
+    $("permNote").value = item.ghi_chu || "";
+    $("btnDeletePerm").classList.remove("hidden");
+  } else {
+    $("permSheetTitle").textContent = "Thêm tài khoản mới";
+    $("permRowNum").value = 0;
+    sel.value = "";
+    $("permEmail").value = "";
+    $("permPhone").value = "";
+    $("permPin").value = "";
+    $("permRole").value = "XEM";
+    $("permStatus").value = "HOAT_DONG";
+    $("permNote").value = "";
+    $("btnDeletePerm").classList.add("hidden");
+  }
+
+  $("permSheet").classList.remove("hidden");
+}
+
+async function submitPermForm() {
+  const payload = buildAuthBody("savePermission", state.auth, "");
+  payload.row_num = Number($("permRowNum").value || 0);
+  payload.member_id = $("permMemberSelect").value.trim();
+  payload.email = $("permEmail").value.trim().toLowerCase();
+  payload.so_dt_du_phong = $("permPhone").value.trim();
+  payload.ma_pin_du_phong = $("permPin").value.trim();
+  payload.vai_tro = payload.email ? $("permRole").value : "XEM";
+  payload.trang_thai_tk = $("permStatus").value;
+  payload.ghi_chu = $("permNote").value.trim();
+
+  setLoading(true, "Đang lưu phân quyền vào Sheet...");
+  try {
+    const data = await callGasApi(payload);
+    state.adminPerms = data.items || [];
+    state.adminPermsLoaded = true;
+    renderAdminPermList();
+    $("permSheet").classList.add("hidden");
+    showToast("Đã lưu phân quyền");
+  } catch (err) {
+    alert(err.message || "Không thể lưu phân quyền.");
+  } finally {
+    setLoading(false);
+  }
+}
+
+async function deletePermRow(rowNum) {
+  const payload = buildAuthBody("deletePermission", state.auth, "");
+  payload.row_num = rowNum;
+
+  setLoading(true, "Đang xóa tài khoản...");
+  try {
+    const data = await callGasApi(payload);
+    state.adminPerms = data.items || [];
+    state.adminPermsLoaded = true;
+    renderAdminPermList();
+    $("permSheet").classList.add("hidden");
+    showToast("Đã xóa tài khoản phân quyền");
+  } catch (err) {
+    alert(err.message || "Không thể xóa tài khoản.");
+  } finally {
+    setLoading(false);
+  }
+}

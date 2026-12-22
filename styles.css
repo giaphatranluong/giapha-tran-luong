@@ -289,3 +289,37 @@ button { font: inherit; cursor: pointer; border: none; background: none; }
   display: flex; justify-content: space-between; align-items: center;
 }
 .sibling-btn.is-current { border-color: var(--primary); background: var(--primary-soft); font-weight: 600; }
+/* Quan ly Phan quyen (Admin trong Tab Ca nhan) */
+.admin-perm-head {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; margin-bottom: 12px;
+}
+.admin-perm-head h3 { margin: 0; font-size: 16px; color: var(--primary); }
+
+.perm-list { display: flex; flex-direction: column; gap: 8px; }
+.perm-item {
+  width: 100%; text-align: left; padding: 10px 12px; border-radius: 10px;
+  background: var(--surface-soft); border: 1px solid var(--border);
+  display: flex; flex-direction: column; gap: 4px;
+}
+.perm-item.is-locked { opacity: 0.72; border-style: dashed; }
+.perm-item-top {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+}
+.perm-badges { display: flex; gap: 4px; flex-shrink: 0; }
+.perm-badge {
+  font-size: 11px; padding: 2px 7px; border-radius: 999px; font-weight: 600;
+  background: #e5e7eb; color: #374151;
+}
+.perm-badge.admin { background: var(--primary-soft); color: var(--primary); }
+.perm-badge.locked { background: #fee2e2; color: var(--danger); }
+
+.perm-form { display: flex; flex-direction: column; gap: 8px; }
+.perm-form label { font-size: 13px; font-weight: 600; color: var(--text-muted); margin-top: 2px; }
+.perm-form input {
+  width: 100%; padding: 9px 10px; border: 1px solid var(--border);
+  border-radius: 8px; font-size: 14px; background: var(--surface);
+}
+.perm-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+@media (max-width: 420px) { .perm-grid-2 { grid-template-columns: 1fr; } }
+.perm-form-actions { margin-top: 10px; }
