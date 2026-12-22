@@ -1,0 +1,291 @@
+/* styles.css - Vanilla CSS toi gian, tai tuc thi cho PWA Gia Pha Ho Tran Luong */
+:root {
+  --bg: #f8f6f2;
+  --surface: #ffffff;
+  --surface-soft: #f3f1ec;
+  --primary: #7c2d12;
+  --primary-soft: #fef3c7;
+  --text: #1f2937;
+  --text-muted: #6b7280;
+  --border: #d6d3cd;
+  --border-strong: #9ca3af;
+  --danger: #b91c1c;
+  --success: #15803d;
+  --radius: 12px;
+  --shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+}
+
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg); color: var(--text);
+  font-size: 15px; line-height: 1.45;
+  -webkit-tap-highlight-color: transparent;
+}
+.hidden { display: none !important; }
+
+/* Loading & Toast */
+.loading-overlay {
+  position: fixed; inset: 0; z-index: 999;
+  background: rgba(248, 246, 242, 0.88);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+}
+.spinner {
+  width: 34px; height: 34px; border: 3px solid var(--border);
+  border-top-color: var(--primary); border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.toast {
+  position: fixed; top: 12px; left: 50%; transform: translateX(-50%);
+  z-index: 950; background: #1f2937; color: #fff;
+  padding: 9px 16px; border-radius: 999px; font-size: 13px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2); max-width: 90vw; text-align: center;
+}
+
+/* Buttons & Inputs */
+button { font: inherit; cursor: pointer; border: none; background: none; }
+.btn-primary {
+  background: var(--primary); color: #fff; font-weight: 600;
+  padding: 11px 16px; border-radius: 10px; text-align: center;
+}
+.btn-primary:active { opacity: 0.88; }
+.btn-block { width: 100%; display: block; }
+.btn-chip {
+  background: var(--primary-soft); color: var(--primary); font-weight: 600;
+  padding: 6px 11px; border-radius: 999px; font-size: 13px; white-space: nowrap;
+}
+.btn-danger-outline {
+  border: 1px solid var(--danger); color: var(--danger); font-weight: 600;
+  padding: 10px 16px; border-radius: 10px; margin-top: 10px;
+}
+.btn-link-subtle {
+  color: var(--text-muted); font-size: 13px; text-decoration: underline;
+  margin-top: 14px; padding: 6px;
+}
+.alert-error {
+  margin-top: 12px; padding: 10px 12px; border-radius: 8px;
+  background: #fef2f2; color: var(--danger); border: 1px solid #fecaca; font-size: 13px;
+}
+
+/* Login Screen */
+.login-screen {
+  min-height: 100dvh; display: flex; align-items: center; justify-content: center; padding: 16px;
+}
+.login-card {
+  width: 100%; max-width: 390px; background: var(--surface);
+  padding: 28px 22px; border-radius: 18px; box-shadow: var(--shadow);
+  text-align: center; border: 1px solid var(--border);
+}
+.login-card h1 { margin: 10px 0 4px; font-size: 21px; color: var(--primary); }
+.login-subtitle { margin: 0 0 22px; color: var(--text-muted); font-size: 14px; }
+.google-login-box { display: flex; justify-content: center; min-height: 44px; }
+.pin-form {
+  margin-top: 14px; text-align: left; display: flex; flex-direction: column; gap: 8px;
+  padding-top: 14px; border-top: 1px dashed var(--border);
+}
+.pin-form label { font-size: 13px; font-weight: 600; color: var(--text-muted); }
+.pin-form input {
+  padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 15px;
+}
+
+/* App Shell & Bottom Nav */
+.app-shell { display: flex; flex-direction: column; height: 100dvh; overflow: hidden; }
+.app-content { flex: 1; overflow: hidden; position: relative; }
+.tab-panel { height: 100%; display: flex; flex-direction: column; overflow-y: auto; }
+.bottom-nav {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  background: var(--surface); border-top: 1px solid var(--border);
+  padding-bottom: env(safe-area-inset-bottom); flex-shrink: 0;
+}
+.nav-btn {
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  padding: 8px 4px; color: var(--text-muted); font-size: 12px; font-weight: 500;
+}
+.nav-btn.active { color: var(--primary); font-weight: 700; }
+.nav-icon { font-size: 18px; line-height: 1.1; }
+
+/* Tab 1 Context Bar & Toolbar */
+.context-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 10px 12px; background: var(--surface); border-bottom: 1px solid var(--border);
+}
+.context-info { display: flex; align-items: center; gap: 6px; min-width: 0; flex-wrap: wrap; }
+.context-label { font-size: 12px; color: var(--text-muted); }
+#contextTitle { font-size: 14px; color: var(--primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 170px; }
+.sync-badge { font-size: 11px; background: #e0f2fe; color: #0369a1; padding: 2px 7px; border-radius: 999px; }
+.context-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.switch-label { display: flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 500; cursor: pointer; }
+
+.toolbar-box {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+  padding: 8px 12px; background: var(--bg); border-bottom: 1px solid var(--border);
+}
+@media (max-width: 520px) { .toolbar-box { grid-template-columns: 1fr; } }
+.select-input, .search-input {
+  width: 100%; padding: 8px 10px; border: 1px solid var(--border);
+  border-radius: 8px; background: var(--surface); font-size: 14px;
+}
+.search-wrap { position: relative; }
+.search-dropdown {
+  position: absolute; top: calc(100% + 4px); left: 0; right: 0; z-index: 60;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12); max-height: 250px; overflow-y: auto;
+}
+.search-item {
+  width: 100%; text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--surface-soft);
+  display: flex; justify-content: space-between; align-items: center; gap: 8px;
+}
+.search-item:hover { background: var(--surface-soft); }
+.search-item small { color: var(--text-muted); font-size: 12px; }
+
+/* Dai truy nguoc (Breadcrumb) */
+.breadcrumb-wrap {
+  background: var(--surface); border-bottom: 1px solid var(--border);
+  padding: 7px 12px; overflow-x: auto; white-space: nowrap; flex-shrink: 0;
+}
+.breadcrumb-bar { display: inline-flex; align-items: center; gap: 4px; }
+.crumb-btn {
+  padding: 5px 10px; border-radius: 999px; font-size: 13px;
+  background: var(--surface-soft); border: 1px solid var(--border); color: var(--text);
+}
+.crumb-btn.current { background: var(--primary); color: #fff; border-color: var(--primary); font-weight: 600; }
+.crumb-sep { color: var(--text-muted); font-size: 12px; }
+
+/* Tree Canvas (5 bac tuong doi) */
+.tree-viewport { flex: 1; overflow: auto; padding: 14px 12px 24px; }
+.tree-canvas { display: flex; flex-direction: column; gap: 18px; min-width: max-content; }
+.level-row { display: flex; flex-direction: column; gap: 8px; }
+.level-header {
+  font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px;
+  color: var(--primary); display: flex; align-items: center; gap: 8px;
+}
+.level-header::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+.level-cards { display: flex; flex-wrap: nowrap; gap: 14px; align-items: flex-start; }
+
+/* Cap Bac 1-2: Xep cap CHINH_TOC - DAU_RE bang net dut ngang */
+.pair-group { display: inline-flex; align-items: center; gap: 0; }
+.spouse-connector {
+  width: 18px; height: 4px; flex-shrink: 0;
+  border-top: 2px dashed var(--border-strong); border-bottom: 1px dashed var(--border-strong);
+}
+.member-card {
+  width: 156px; padding: 9px 10px; border-radius: var(--radius);
+  background: var(--surface); border: 1.5px solid var(--border-strong);
+  box-shadow: var(--shadow); text-align: left; display: flex; flex-direction: column; gap: 5px;
+  transition: transform 0.12s;
+}
+.member-card:active { transform: scale(0.98); }
+.member-card.is-spouse {
+  background: var(--surface-soft); border: 1.5px dashed var(--border-strong); width: 144px;
+}
+.member-card.is-deceased { opacity: 0.82; border-color: #b8b2a6; background: #faf9f6; }
+
+/* Bac 3-5: Compact Pair Card (the gop tiet kiem chieu ngang) */
+.member-card.card-compact { width: 168px; }
+.compact-spouses {
+  margin-top: 4px; padding-top: 5px; border-top: 1px dashed var(--border);
+  display: flex; flex-direction: column; gap: 4px;
+}
+.compact-spouse-row {
+  display: flex; align-items: center; gap: 6px; padding: 3px 5px; border-radius: 6px;
+  background: var(--surface-soft); font-size: 12px; width: 100%; text-align: left;
+}
+.compact-spouse-row.is-deceased { opacity: 0.8; }
+
+/* Cong tac An/Hien dau re */
+.hide-spouses .spouse-connector,
+.hide-spouses .member-card.is-spouse,
+.hide-spouses .compact-spouses,
+.hide-spouses .spouse-more-btn { display: none !important; }
+
+.card-top { display: flex; align-items: center; gap: 8px; }
+.card-title-wrap { min-width: 0; flex: 1; }
+.card-name { font-weight: 700; font-size: 13.5px; color: var(--text); word-break: break-word; }
+.card-toc { font-size: 12px; color: var(--primary); font-weight: 500; }
+.card-meta { font-size: 11.5px; color: var(--text-muted); display: flex; justify-content: space-between; gap: 4px; }
+.badge-role {
+  display: inline-block; font-size: 10.5px; padding: 1px 6px; border-radius: 999px;
+  background: #e5e7eb; color: #374151; font-weight: 600;
+}
+.lotus-mark { color: #92400e; font-size: 12px; }
+.spouse-more-btn {
+  margin-left: 4px; padding: 5px 8px; border-radius: 999px; font-size: 12px;
+  background: var(--primary-soft); color: var(--primary); font-weight: 700;
+}
+
+/* Avatar */
+.avatar-circle {
+  width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0;
+  background: var(--primary-soft); color: var(--primary);
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 14px; overflow: hidden; border: 1px solid var(--border);
+}
+.avatar-circle img { width: 100%; height: 100%; object-fit: cover; }
+.avatar-circle.sm { width: 22px; height: 22px; font-size: 11px; }
+.avatar-circle.lg { width: 52px; height: 52px; font-size: 20px; }
+.is-deceased .avatar-circle { filter: grayscale(65%); }
+
+/* Tab 2 Ngay gio & Tab 3 Ca nhan */
+.panel-header { padding: 14px 16px 8px; background: var(--surface); border-bottom: 1px solid var(--border); }
+.panel-header h2 { margin: 0; font-size: 18px; color: var(--primary); }
+.panel-sub { margin: 2px 0 0; font-size: 13px; color: var(--text-muted); }
+
+.anniversary-list { padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+.anniv-card {
+  display: flex; align-items: center; gap: 12px; padding: 11px 12px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  text-align: left; width: 100%;
+}
+.anniv-card.upcoming { border-color: var(--primary); background: #fffbeb; }
+.anniv-date-box {
+  min-width: 68px; text-align: center; padding: 6px 8px; border-radius: 8px;
+  background: var(--surface-soft); font-weight: 700; font-size: 13px; color: var(--primary);
+}
+.anniv-card.upcoming .anniv-date-box { background: var(--primary); color: #fff; }
+
+.profile-card {
+  margin: 12px; padding: 16px; background: var(--surface);
+  border: 1px solid var(--border); border-radius: var(--radius);
+}
+.profile-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.profile-head h3 { margin: 0; font-size: 17px; }
+.profile-actions { margin-top: 16px; }
+
+.info-list { margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.info-row { display: flex; justify-content: space-between; gap: 12px; padding-bottom: 7px; border-bottom: 1px solid var(--surface-soft); font-size: 14px; }
+.info-row dt { color: var(--text-muted); flex-shrink: 0; }
+.info-row dd { margin: 0; font-weight: 500; text-align: right; word-break: break-word; }
+
+/* Bottom Sheets */
+.sheet-backdrop {
+  position: fixed; inset: 0; z-index: 500; background: rgba(0, 0, 0, 0.45);
+  display: flex; align-items: flex-end; justify-content: center;
+}
+.bottom-sheet {
+  width: 100%; max-width: 540px; max-height: 84dvh; overflow-y: auto;
+  background: var(--surface); border-radius: 18px 18px 0 0; padding: 10px 16px 24px;
+  box-shadow: 0 -4px 24px rgba(0, 0, 0, 0.18);
+}
+.sheet-handle { width: 42px; height: 4px; background: var(--border); border-radius: 99px; margin: 0 auto 10px; }
+.sheet-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+.sheet-header h3 { margin: 0; font-size: 17px; }
+.btn-close-sheet { font-size: 26px; line-height: 1; color: var(--text-muted); padding: 4px 8px; }
+.detail-head-title { display: flex; align-items: center; gap: 10px; }
+.badge { font-size: 12px; padding: 2px 8px; border-radius: 999px; background: var(--primary-soft); color: var(--primary); font-weight: 600; }
+.detail-actions { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+.btn-call {
+  background: var(--success); color: #fff; font-weight: 600; text-decoration: none;
+  padding: 10px 14px; border-radius: 10px; display: inline-flex; align-items: center; gap: 6px; font-size: 14px;
+}
+.siblings-section { margin-top: 16px; }
+.siblings-section h4 { margin: 0 0 8px; font-size: 14px; color: var(--text-muted); }
+.siblings-list { display: flex; flex-direction: column; gap: 8px; }
+.sibling-btn {
+  width: 100%; text-align: left; padding: 10px 12px; border-radius: 10px;
+  border: 1px solid var(--border); background: var(--surface-soft);
+  display: flex; justify-content: space-between; align-items: center;
+}
+.sibling-btn.is-current { border-color: var(--primary); background: var(--primary-soft); font-weight: 600; }

@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#7c2d12" />
+  <title>Gia Phả Họ Trần Lương</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <link rel="stylesheet" href="./styles.css" />
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+  <!-- Hieu ung loading nhe khi cho GAS API -->
+  <div id="globalLoading" class="loading-overlay hidden" aria-live="polite">
+    <div class="spinner"></div>
+    <p id="loadingText">Đang tải dữ liệu gia phả...</p>
+  </div>
+
+  <!-- Thanh thong bao dong bo ngam / Toast -->
+  <div id="toastBar" class="toast hidden" role="status"></div>
+
+  <!-- MAN HINH DANG NHAP -->
+  <main id="loginScreen" class="login-screen">
+    <div class="login-card">
+      <div class="login-logo">
+        <img src="./icon.svg" alt="Biểu tượng Gia Phả Họ Trần Lương" width="64" height="64" />
+      </div>
+      <h1 id="loginAppTitle">Gia Phả Họ Trần Lương</h1>
+      <p class="login-subtitle">Tra cứu huyết thống, nhánh họ và ngày giỗ</p>
+
+      <!-- Luong chinh: Google OAuth (GIS) -->
+      <div class="google-login-box">
+        <div id="googleBtnContainer"></div>
+      </div>
+
+      <!-- Luong du phong: Dong chu nho ben duoi nut Google -->
+      <button type="button" id="togglePinLoginBtn" class="btn-link-subtle">
+        Đăng nhập dự phòng bằng SĐT &amp; mã PIN
+      </button>
+
+      <form id="pinLoginForm" class="pin-form hidden" autocomplete="off">
+        <label for="pinPhone">Số điện thoại</label>
+        <input id="pinPhone" type="tel" inputmode="tel" placeholder="Ví dụ: 0912000013" required />
+
+        <label for="pinCode">Mã PIN</label>
+        <input id="pinCode" type="password" inputmode="numeric" placeholder="Nhập mã PIN" required />
+
+        <button type="submit" class="btn-primary btn-block">Đăng nhập (Quyền Xem)</button>
+      </form>
+
+      <div id="loginError" class="alert-error hidden"></div>
+    </div>
+  </main>
+
+  <!-- MAN HINH CHINH (3 TAB) -->
+  <div id="appScreen" class="app-shell hidden">
+    <main class="app-content">
+      <!-- TAB 1: SO DO -->
+      <section id="tabTree" class="tab-panel active">
+        <header class="context-bar">
+          <div class="context-info">
+            <span class="context-label">Đang xem:</span>
+            <strong id="contextTitle">...</strong>
+            <span id="syncBadge" class="sync-badge hidden">Đang đồng bộ...</span>
+          </div>
+          <div class="context-actions">
+            <button type="button" id="btnMyBranch" class="btn-chip">Về nhánh tôi</button>
+            <label class="switch-label" title="Ẩn/Hiện dâu rể">
+              <input type="checkbox" id="toggleSpouse" checked />
+              <span>Dâu/Rể</span>
+            </label>
+          </div>
+        </header>
+
+        <!-- Doi nhanh & Tra cuu -->
+        <div class="toolbar-box">
+          <select id="branchSelect" class="select-input" aria-label="Chọn nhánh tham khảo">
+            <option value="">-- Chọn nhánh tham khảo --</option>
+          </select>
+          <div class="search-wrap">
+            <input id="searchInput" type="search" class="search-input" placeholder="Tìm họ tên, tên tộc, mã ID..." autocomplete="off" />
+            <div id="searchResults" class="search-dropdown hidden"></div>
+          </div>
+        </div>
+
+        <!-- Dai truy nguoc (giu nguyen khi doi nhanh) -->
+        <div class="breadcrumb-wrap">
+          <div id="breadcrumbBar" class="breadcrumb-bar" aria-label="Dải truy ngược tổ tiên"></div>
+        </div>
+
+        <!-- Khung so do 5 bac tuong doi -->
+        <div id="treeViewport" class="tree-viewport">
+          <div id="treeCanvas" class="tree-canvas"></div>
+        </div>
+      </section>
+
+      <!-- TAB 2: NGAY GIO -->
+      <section id="tabAnniversary" class="tab-panel hidden">
+        <header class="panel-header">
+          <div>
+            <h2>Ngày Giỗ Trong Phạm Vi</h2>
+            <p id="anniversaryScopeDesc" class="panel-sub">Sắp xếp theo tháng âm lịch</p>
+          </div>
+        </header>
+        <div id="anniversaryList" class="anniversary-list"></div>
+      </section>
+
+      <!-- TAB 3: CA NHAN / THOAT -->
+      <section id="tabProfile" class="tab-panel hidden">
+        <header class="panel-header">
+          <h2>Tài Khoản Cá Nhân</h2>
+        </header>
+        <div class="profile-card">
+          <div class="profile-head">
+            <div id="profileAvatar" class="avatar-circle lg">T</div>
+            <div>
+              <h3 id="profileName">...</h3>
+              <p id="profileMeta" class="panel-sub">...</p>
+            </div>
+          </div>
+          <dl id="profileDetails" class="info-list"></dl>
+          <div class="profile-actions">
+            <button type="button" id="btnRefreshData" class="btn-primary btn-block">Làm mới dữ liệu từ Sheet</button>
+            <button type="button" id="btnLogout" class="btn-danger-outline btn-block">Đăng xuất</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Thanh dieu huong 3 tab day -->
+    <nav class="bottom-nav" aria-label="Điều hướng chính">
+      <button type="button" class="nav-btn active" data-tab="tabTree">
+        <span class="nav-icon">&#9783;</span>
+        <span>Sơ đồ</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="tabAnniversary">
+        <span class="nav-icon">&#9784;</span>
+        <span>Ngày giỗ</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="tabProfile">
+        <span class="nav-icon">&#9787;</span>
+        <span>Cá nhân</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- BOTTOM SHEET: MENU DAI TRUY NGUOC (RE NGANG ANH/EM RUOT) -->
+  <div id="ancestorSheet" class="sheet-backdrop hidden">
+    <div class="bottom-sheet" role="dialog" aria-modal="true">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <h3 id="ancestorSheetTitle">Tổ tiên</h3>
+        <button type="button" class="btn-close-sheet" data-close="ancestorSheet">&times;</button>
+      </div>
+      <div class="sheet-body">
+        <button type="button" id="btnJumpToAncestor" class="btn-primary btn-block">
+          Xem cây 5 đời từ người này
+        </button>
+        <div class="siblings-section">
+          <h4>Anh / Em ruột (rẽ ngang nhánh)</h4>
+          <div id="ancestorSiblingsList" class="siblings-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTTOM SHEET: CHI TIET THANH VIEN -->
+  <div id="detailSheet" class="sheet-backdrop hidden">
+    <div class="bottom-sheet" role="dialog" aria-modal="true">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <div class="detail-head-title">
+          <div id="detailAvatar" class="avatar-circle">T</div>
+          <div>
+            <h3 id="detailName">...</h3>
+            <span id="detailSubBadge" class="badge">...</span>
+          </div>
+        </div>
+        <button type="button" class="btn-close-sheet" data-close="detailSheet">&times;</button>
+      </div>
+      <div class="sheet-body">
+        <div id="detailQuickActions" class="detail-actions"></div>
+        <dl id="detailInfoList" class="info-list"></dl>
+      </div>
+    </div>
+  </div>
+
+  <script src="./config.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+{
+  "name": "Gia Phả Họ Trần Lương",
+  "short_name": "Trần Lương",
+  "description": "Ứng dụng tra cứu gia phả và ngày giỗ họ Trần Lương",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f8f6f2",
+  "theme_color": "#7c2d12",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
