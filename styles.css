@@ -323,3 +323,35 @@ button { font: inherit; cursor: pointer; border: none; background: none; }
 .perm-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 @media (max-width: 420px) { .perm-grid-2 { grid-template-columns: 1fr; } }
 .perm-form-actions { margin-top: 10px; }
+
+/* Bo sung che do Khach & Sua thong tin thanh vien (Admin) */
+.guest-banner {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 6px 12px; background: #fffbeb; border-bottom: 1px solid #fde68a;
+  font-size: 12.5px; color: #92400e; flex-wrap: wrap;
+}
+.btn-link-inline {
+  color: var(--primary); font-weight: 700; text-decoration: underline;
+  font-size: 12.5px; white-space: nowrap;
+}
+.login-card-inner { text-align: center; }
+.login-card-inner h3 { margin: 8px 0 4px; font-size: 17px; color: var(--primary); }
+.login-card-inner .google-login-box { margin-top: 14px; }
+
+.btn-outline {
+  border: 1px solid var(--border-strong); color: var(--text); font-weight: 600;
+  padding: 10px 14px; border-radius: 10px; background: var(--surface);
+}
+.btn-edit {
+  background: var(--primary-soft); color: var(--primary); font-weight: 700;
+  padding: 10px 14px; border-radius: 10px; border: 1px solid #fcd34d; font-size: 14px;
+}
+.advanced-box {
+  margin-top: 6px; padding: 8px 10px; border-radius: 8px;
+  background: var(--surface-soft); border: 1px solid var(--border); font-size: 13px;
+}
+.advanced-box summary { cursor: pointer; font-weight: 600; color: var(--primary); }
+.guest-anniv-box {
+  padding: 14px; border-radius: 12px; background: #fffbeb;
+  border: 1px solid #fde68a; text-align: center; margin-bottom: 10px;
+}
